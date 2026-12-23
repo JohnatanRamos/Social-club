@@ -8,6 +8,9 @@ import { toast } from 'sonner';
 
 const DEFAULT_PRICE = 30000;
 
+// Fechas sin reservas (formato YYYY-MM-DD)
+const BLOCKED_DATES = ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01'];
+
 const COUNTRY_CODES = [
     { label: '🇨🇴 +57', value: '+57' },
     { label: '🇺🇸 +1', value: '+1' },
@@ -179,6 +182,11 @@ export const ReservationForm: React.FC<{ variant?: 'white' | 'gradient'; onSucce
     const validateReservationTime = () => {
         if (!formData.fecha || !formData.hora) return true;
 
+        if (BLOCKED_DATES.includes(formData.fecha)) {
+            toast.error("No hay reservas disponibles para la fecha seleccionada.", { position: 'top-right' });
+            return false;
+        }
+
         const now = new Date();
         const selectedDate = parse(`${formData.fecha} ${formData.hora}`, "YYYY-MM-DD HH:mm");
         const [selectedHour, selectedMinute] = formData.hora.split(':').map(Number);
@@ -304,6 +312,7 @@ export const ReservationForm: React.FC<{ variant?: 'white' | 'gradient'; onSucce
                 maxDate: addMonth(new Date(), maxMonths),
                 disable: [
                     ...holidays,
+                    ...BLOCKED_DATES,
                     (date) => {
                         // Disable Sundays (0) if location is Social Club
                         const selectedSedeName = sedes.find(s => s.id === formData.sede)?.name;
